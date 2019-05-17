@@ -1,6 +1,8 @@
 ## File Systems
 **1. ¿Qué es un file system?**
 
+Un file system controla cómo se almacenan y recuperan los datos
+
 **2. Describa las principales diferencias y similitudes entre los file systems: FAT, NTFS, Ext(2,3,4),**
 **XFS y HFS+**
 
