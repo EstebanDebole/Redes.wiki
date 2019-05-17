@@ -1,10 +1,10 @@
 ## File Systems
 **1. ¿Qué es un file system?**
 
-Un file system controla cómo se almacenan y recuperan los datos
+Un file system es una abstracción que permite la creación, eliminación, modificación y búsqueda de archivos y su organización en directorios.
+Archivos son almacenados en una estructura jerárquica de tipo árbol ( “/” en Linux, “C” en Windows).
 
-**2. Describa las principales diferencias y similitudes entre los file systems: FAT, NTFS, Ext(2,3,4),**
-**XFS y HFS+**
+**2. Describa las principales diferencias y similitudes entre los file systems: FAT, NTFS, Ext(2,3,4), XFS y HFS+**
 
 **3. En ext4, describa las siguientes características: extents, multiblock allocation, delay allocation y persistent pre-allocation (https://kernelnewbies.org/Ext4).**
 
