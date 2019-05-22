@@ -1,14 +1,62 @@
 ## File Systems
 **1. ¿Qué es un file system?**
 
-Un file system es una abstracción que permite la creación, eliminación, modificación y búsqueda de archivos y su organización en directorios.
-Archivos son almacenados en una estructura jerárquica de tipo árbol ( “/” en Linux, “C” en Windows).
+Un file system es una abstracción con metodos y estructuras que permite la creación, eliminación, modificación y búsqueda de archivos y su organización en directorios.
+Archivos son almacenados en una estructura jerárquica de tipo árbol ( “/” en Linux, “C” en Windows). También administra el control de acceso a los archivos y el espacio en disco asignado a él.
 
 **2. Describa las principales diferencias y similitudes entre los file systems: FAT, NTFS, Ext(2,3,4), XFS y HFS+**
+FAT32 (1995)
+Diseñado originalmente para discos pequeños y estructuras de carpetas simples.
+_Tamaño máximo de archivo 4GB. Tamaño máximo de File System: 16 TB_
+
+NTFS (1993)
+El sistema de archivos con registro en diario más avanzado de Microsoft, que brinda acceso y estabilidad de archivos más rápido que los sistemas de archivos anteriores de Microsoft.
+_Tamaño máximo de archivo 16EB. Tamaño máximo de File System 16EB _
+
+ext2 (1994)(Primer sector de la partición no es administrado por Ext2)
+El más completo de los sistemas de archivos nativos de Linux. Está diseñado para ser fácilmente compatible hacia arriba. Esta dividido en “block groups” de igual tamaño (excepto el último) con el objetivo de reducir la fragmentacion y aumentar la velocidad de acceso.
+Cada archivo en el file system es representado por un inodo(inodo contiene _metadatos_ de los archivos y punteros a bloques de datos).Nombre del archivo no se almacena en el inodo.
+Los datos se almacenan en bloques de 1024, 2048 ó 4096 bytes. Elegible al momento de generar el file system(mke2fs). No se puede modificar
+_Tamaño máximo de archivo 2TB. Tamaño máximo de File System: 32 TB_
+
+ext3(2001)
+El sistema de archivos ext3 tiene todas las características del sistema de archivos ext2. La diferencia es la mejora que se basa en la incorporación del “journaling”, que permite reparar posibles inconsistencias en el file system. Esto mejora el rendimiento y el tiempo de recuperación en caso de un fallo del sistema. Esto se ha vuelto más popular que ext2.
+_Tamaño máximo de archivo 2TB. Tamaño máximo de File System: 32 TB_
+
+ext4(2006)
+Sistema de archivos de 64 bits. Mejor alocación de bloques para disminuir la fragmentación e incrementar el throughput: “persistent preallocation”, “delay and multiple block allocation”. Permite un número ilimitado de subdirectorios.
+_Tamaño maximo de archivo 16 TB. Tamaño maximo de File Sytem 1 EB_
+
+xfs(2004)
+Diseñado originalmente por Silicon Graphics para funcionar como un sistema de archivos de 64 bits. Fue diseñado para mantener un alto rendimiento con archivos y sistemas de archivos grandes. Journaling
+_Tamaño maximo de archivo 8EB. Tamaño maximo de File System 16 EB_
+
+HFS+(1998)
+Desarrollado por Apple. Divide el volumen en bloques lógicos de 512 bytes, los cuales están agrupados juntos en bloques de asignación que pueden contener uno o más bloques lógicos. 
+_Tamaño maximo de archivo 8EB. Tamaño maximo de File System 8 EB_
+
 
 **3. En ext4, describa las siguientes características: extents, multiblock allocation, delay allocation y persistent pre-allocation (https://kernelnewbies.org/Ext4).**
 
+**extents(extencion)**
+* Es básicamente un montón de bloques físicos contiguos. Básicamente dice "Los datos están en los siguientes n bloques". Por ejemplo, un archivo de 100 MB se puede asignar a una sola extensión de ese tamaño, en lugar de tener que crear la asignación indirecta para 25600 bloques (4 KB por bloque). Enormes archivos se dividen en varias extensiones. Las extensiones mejoran el rendimiento y también ayudan a reducir la fragmentación, ya que una medida fomenta diseños continuos en el disco.
+
+**multiblock allocation(Asignacion multibloque)**
+* Ext4 usa un "asignador multibloque" (mballoc) que asigna muchos bloques en una sola llamada, en lugar de un solo bloque por llamada, evitando una gran cantidad de sobrecarga. Esto mejora el rendimiento, y es particularmente útil con la asignación retrasada y la extensión. Esta característica no afecta el formato del disco.
+
+**delay allocation(Asignación retrasada)** 
+* La asignación retrasada es una característica de rendimiento (no cambia el formato del disco) que se encuentra en algunos sistemas de archivos modernos como XFS, ZFS, btrfs o Reiser 4, y consiste en retrasar la asignación de bloques tanto como sea posible, contrariamente a lo que tradicionalmente, los sistemas de archivos (como Ext3, reiser3, etc.)
+Por otra parte, la asignación retrasada no asigna los bloques inmediatamente cuando el proceso escribe (), sino que retrasa la asignación de los bloques mientras el archivo se mantiene en caché, hasta que realmente se va a escribir en el disco. 
+La asignación demorada juega muy bien con las dos características anteriores mencionadas, extensiones y asignación multibloque, porque en muchas cargas de trabajo, cuando el archivo se escribe finalmente en el disco, se asignará en extensiones cuya asignación de bloques se realice con el asignador mballoc. 
+
+**persistent pre-allocation(Preasignación persistente)**
+permite a las aplicaciones preasignar espacio en el disco: las aplicaciones le dicen al sistema de archivos preasignar el espacio, y el sistema de archivos preasigna los bloques necesarios y Estructuras de datos, pero no hay datos hasta que la aplicación realmente necesite escribir los datos en el futuro.
+Esto tiene varios usos: primero, para evitar que las aplicaciones (como las aplicaciones P2P) lo hagan de manera ineficiente rellenando un archivo con ceros. Segundo, para mejorar la fragmentación, ya que los bloques se asignarán de una vez, lo más contiguamente posible. Tercero, para garantizar que las aplicaciones siempre tengan el espacio que saben que necesitarán.
+
 **4. ¿Qué es el particionado? ¿Qué es el UUID? ¿Para qué se lo utiliza? (Hint: ver el comando blkid)**
+
+Una partición es una división lógica de una unidad de almacenamiento de datos, que actuará como si se tratase de un dispositivo independiente.
+El UUID es un identificador único universal que es utilizado para dotar a cada sistema de archivos con un identificador único.
 
 **5. ¿Es necesario tener un file system para acceder a una partición?**
 
@@ -16,14 +64,32 @@ Archivos son almacenados en una estructura jerárquica de tipo árbol ( “/” 
 
 **7. ¿Qué función cumple el directorio lost+found en Linux?**
 
+Los files que aparecen en lost+found son típicamente files que ya fueron desvinculados (es decir, su nombre había sido borrado) pero aún abiertos por algún process cuando el sistema se detuvo repentinamente. 
+Otra posible aparacion es porque el sistema de files estaba en un estado incoherente debido a un error de software o hardware. Si ese es el caso, es una forma de encontrar files que se perdieron pero que la reparación del sistema logró salvar. 
+
 **8. En Linux, ¿dónde se almacena el nombre y los metadatos de los archivos?**
+
+Los metadatos de los archivos son alamacenados en inodos, estos metadatos contienen: _permisos, owner, grupo, flags, tamaño, número bloques usados, tiempo acceso, cambio y modificación, etc._
+El nombre no se almacena en el inodo, pero nose donde.
 
 **9. Seleccione uno de sus file systems (una partición) y conteste usando el comando dumpe2fs:**
 
 * **¿Qué información describe el comando dumpe2fs?**
+
+El comando dumpe2fs proporciona información sobre el FS (ext2,ext3,ext4).
+
 * **¿Cuál es el tamaño de bloque del file system?**
+
+Block size: 4096 bytes
+
 * **¿Cuántos inodos en total contiene el file system? ¿Cuántos archivos como máximo se pueden crear con el estado actual del file system?**
+
+Inode count: 6168576
+Free inodes: 5704563
+
+
 * **¿Cuántos grupos de bloques existen?**
+
 * **¿Cómo haría para incrementar la cantidad de inodos de un file system?**
 
 **10. ¿Qué es el file system procfs? ¿Y el sysfs?**
