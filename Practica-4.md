@@ -5,6 +5,7 @@ Un file system es una abstracción con metodos y estructuras que permite la crea
 Archivos son almacenados en una estructura jerárquica de tipo árbol ( “/” en Linux, “C” en Windows). También administra el control de acceso a los archivos y el espacio en disco asignado a él.
 
 **2. Describa las principales diferencias y similitudes entre los file systems: FAT, NTFS, Ext(2,3,4), XFS y HFS+**
+
 FAT32 (1995)
 Diseñado originalmente para discos pequeños y estructuras de carpetas simples.
 _Tamaño máximo de archivo 4GB. Tamaño máximo de File System: 16 TB_
@@ -55,8 +56,10 @@ Esto tiene varios usos: primero, para evitar que las aplicaciones (como las apli
 
 **4. ¿Qué es el particionado? ¿Qué es el UUID? ¿Para qué se lo utiliza? (Hint: ver el comando blkid)**
 
+
 Una partición es una división lógica de una unidad de almacenamiento de datos, que actuará como si se tratase de un dispositivo independiente.
 El UUID es un identificador único universal que es utilizado para dotar a cada sistema de archivos con un identificador único.
+
 
 **5. ¿Es necesario tener un file system para acceder a una partición?**
 
