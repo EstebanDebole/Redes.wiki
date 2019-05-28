@@ -148,13 +148,26 @@ de RAID se muestra como usar el comando parted para crear nuevas particiones).**
 **este paso se generará el RAID. Para esto se utilizará la herramienta mdadm que deberá instalarla**
 **en la VM provista por la cátedra usando el siguiente comando: _apt-get install mdadm_.**
 
+Para crear el raid, lo primero fue crear una particion extendida de 20GB con el objetivo de crear partciones logicas dentro de de ella. Cada particion logica es de 5GB. Una vez creadas las 3 particiones necesarias procedemos a ejecutar `mdadm –create /dev/md0 –level=raid5 –raid-devices=3 /dev/sda5 /dev/sda6 /dev/sda7`
+
 **1. ¿Qué es un RAID? Explique las diferencias entre los distintos niveles de RAID**
+
+RAID (Redundant Array of Independent Disks, Vector redundante de discos independientes).
+El esquema RAID consta de siete niveles 2 , del cero al seis. Estos niveles no implican una relación jerárquica, sino que designan a diversas arquitecturas de diseño que comparten tres características comunes:
+1. RAID corresponde con un conjunto de unidades físicas de disco tratado por el sistema operativo como un único dispositivo lógico.
+2. Los datos están distribuidos a lo largo de las unidades físicas de un vector.
+3. La capacidad de redundancia del disco se utiliza para almacenar información de paridad, que garantiza que los datos se pueden recuperar en caso de que falle un disco. (RAID 0 y RAID 1 no incluyen esta característica)
+
+![RAID](https://i.ibb.co/DYxVjLk/Selection-001.png)
 
 **2. Utilizar el comando parted -l (debe ejecutarlo con sudo) para ver la tabla de particiones. Conteste:**
 
 * **¿Cómo llama Linux al dispositivo físico? ¿Cuál es su tamaño total?**
+ATA VBOX HARDDISK(/dev/sda) de 172GB
 * **¿Cuántas particiones existen? ¿Qué tipo de file-system contiene cada una?**
+Existen 3 particiones, / esta montado en un ext4 primario, swap en linux-swap logico, otra particion extendida sin fs.
 * **¿Qué significa la bandera arranque?**
+Indicar dónde reside el cargador de inicio MBR.
 
 **3. Usando el comando parted crear una nueva partición de tipo extendida, si es que no existe  previamente (debe seleccionar el dispositivo donde se van a generar las particiones):**
 
@@ -170,6 +183,8 @@ Obs.: como las particiones lógicas se crean dentro de una partición extendida,
 
 **4. ¿Por qué es necesario crear una partición extendida? Si se usase GPT, ¿sería necesario este tipo de particiones?**
 
+MBR solo puede trabajar con 4 particiones primarias, por lo que para crear más de 4 debemos recurrir a resindir de una particion primaria para crear una extenidad, con el objetivo de crear mas particiones logicas.
+
 **5. Mirar nuevamente la tabla de particiones para ver las nuevas particiones y salga del entorno parted**
 
 **6. Utilizar el comando mdadm para crear un RAID 5 utilizando las 3 particiones lógicas que se generaron en el punto anterior:**
@@ -180,11 +195,18 @@ Obs.: como las particiones lógicas se crean dentro de una partición extendida,
 
 **7. ¿Qué significan los valores sda5, sda6 y sda7?**
 
+sda5, sda6, sda7 son los identificadores de las particiones que hacen de disco para la creacion del raid level 5.
+
 **8. Ejecutar la siguiente consulta y contestar:**
 
 ` mdadm --detail /dev/md0`
 * **¿Cuál es el tamaño total del RAID?**
+
+Array size: 9,96GB + Used dev size: 4.98GB= 15GB 
+
 * **¿Cuál es el tamaño total utilizable para almacenar datos?**
+
+Array size: 9,96GB.
 
 **9. Analizar el contenido del siguiente comando:**
 
@@ -193,6 +215,8 @@ Obs.: como las particiones lógicas se crean dentro de una partición extendida,
 **Obs.: puede suceder que al reiniciar la VM el RAID se vea como de solo lectura y con el número 127. Para solucionar esto deben ejecutar los comandos _mdadm –stop /dev/md127_ para parar el RAID y _mdadm –assemble –scan_ para volverlo a generar como md0 y de lectura/escritura.**
 **Esto se debe hacer cada vez que se inicia la VM. Si quiere que quede en forma persistente a través de los reboots debe guardar la configuración en el archivo mdadm.conf,_ mdadm – assemble –scan >> /etc/mdadm/mdadm.conf y luego update-initramfs -u_ (esto último puede tardar un poco de tiempo)**
 
+Este archivo contiene la información actual sobre las configuración de discos múltiples de RAID. En nuestro caso muestra que esta activo con raid5 en los dispositivos sda5, sda6, sda7.
+
 **10. Ahora se va a probar la funcionalidad del RAID 5. Para esto completar los siguientes pasos:**
 
 * **Crear un file system de tipo ext3 en el RAID 5 recién generado** 
@@ -200,14 +224,31 @@ Obs.: como las particiones lógicas se crean dentro de una partición extendida,
 `mkfs.ext3 /dev/md0`
 
 * **Montar la partición con el file system generado en el directorio /mnt/rd5**
+
+Crear carpeta rd5 y
+`mount /dev/md0 /mnt/rd5`
+
 * **Crear un directorio con dos archivos**
+
+`mkdir prueba && touch archivo1 archivo2`
+
 * **Quitar una de las particiones del RAID. Para esto ponemos uno de los componentes en falla:**
 
 ` mdadm --fail /dev/md0 /dev/sda7`
 
+> md/raid:md0: Disk failure on sda7, disabling device. md/raid:md0: Operation countinuing on 2 devices.
+> set /dev/sda7 faulty in /dev/md0
+
+
 * **Observar el estado del RAID y contestar:**
 **¿Cuál es el estado del RAID? ¿Cuántos dispositivos activos existen?**
+
+EL estado del raid es activo, hay 2 dispositivos activos.
+
 **¿Qué sucedería si se ejecuta el comando anterior sobre una de las particiones restantes?**
+
+Lo probe y sigue activo con 1 solo dispositivo wtf??
+
 * **Quitar del RAID el componente puesto en falla en el paso anterior**
 
  `mdadm -r /dev/md0 /dev/sda7`
