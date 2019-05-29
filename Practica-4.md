@@ -532,9 +532,40 @@ para desactivar y activar el LV
 **1. Tanto para BTRFS como para ZFS, responder:**
 
 * **¿Cuál es el significado de las siglas?**
+
+BTRFS: B-tree FS.
+ZFS: Zettabyte File System
+
 * **¿Quién los creó? ¿Cuál es su modo de licenciamiento?**
+
+BTRFS: Oracle Corporation. Software libre bajo licencia GPL(Licencia Pública General).
+ZFS: Sun Microsystems (para sus sistema operativo Solaris). Licencia CDDL(Licencia Común de Desarrollo y Distribución) 
+
 * **¿Cuáles son las características más importante de cada uno?**
+
+BTRFS:
+* La funcionalidad de copy-on-write le permite crear snapshots tanto de lectura como de escritura, y hacer retroceder un sistema de archivos a un estado anterior, incluso después de haberlo convertido desde un sistema de archivos ext3 o ext4.
+
+* La funcionalidad de suma de comprobación garantiza la integridad de los datos.
+
+* La compresión transparente ahorra espacio en disco.
+
+* La desfragmentación transparente mejora el rendimiento.
+
+* La gestión integrada de volúmenes lógicos le permite implementar configuraciones RAID 0, RAID 1 o RAID 10, y agregar y eliminar dinámicamente la capacidad de almacenamiento.
+
+* El rendimiento de Btrfs mejora con el uso de ssd.
+
+* Almacenamiento eficiente para archivos pequeños.
+
+
+ZFS:
+
+
+
 * **Investigar qué es la técnica copy-on-write**
+
+La idea fundamental es que si varios calls piden recursos que inicialmente no se pueden distinguir, puede darles punteros al mismo recurso. Esta función se puede mantener hasta que la persona que llama intente modificar su "copia" del recurso, momento en el que se crea una verdadera copia privada para evitar que los cambios sean visibles para todos los demás. Todo esto pasa de forma transparente a los calls. La principal ventaja es que si el call nunca realiza modificaciones, no es necesario crear una copia privada.
 
 **2. Generar en la MV dos particiones de 3GB cada una. Crear 3 nuevos directorios llamados /disco5, /volumen1 y /volumen2.**
 
