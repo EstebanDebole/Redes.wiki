@@ -7,32 +7,39 @@ Archivos son almacenados en una estructura jerárquica de tipo árbol ( “/” 
 **2. Describa las principales diferencias y similitudes entre los file systems: FAT, NTFS, Ext(2,3,4), XFS y HFS+**
 
 FAT32 (1995)
+
 Diseñado originalmente para discos pequeños y estructuras de carpetas simples.
 _Tamaño máximo de archivo 4GB. Tamaño máximo de File System: 16 TB_
 
 NTFS (1993)
+
 El sistema de archivos con registro en diario más avanzado de Microsoft, que brinda acceso y estabilidad de archivos más rápido que los sistemas de archivos anteriores de Microsoft.
 _Tamaño máximo de archivo 16EB. Tamaño máximo de File System 16EB _
 
 ext2 (1994)(Primer sector de la partición no es administrado por Ext2)
+
 El más completo de los sistemas de archivos nativos de Linux. Está diseñado para ser fácilmente compatible hacia arriba. Esta dividido en “block groups” de igual tamaño (excepto el último) con el objetivo de reducir la fragmentacion y aumentar la velocidad de acceso.
 Cada archivo en el file system es representado por un inodo(inodo contiene _metadatos_ de los archivos y punteros a bloques de datos).Nombre del archivo no se almacena en el inodo.
 Los datos se almacenan en bloques de 1024, 2048 ó 4096 bytes. Elegible al momento de generar el file system(mke2fs). No se puede modificar
 _Tamaño máximo de archivo 2TB. Tamaño máximo de File System: 32 TB_
 
 ext3(2001)
-El sistema de archivos ext3 tiene todas las características del sistema de archivos ext2. La diferencia es la mejora que se basa en la incorporación del “journaling”, que permite reparar posibles inconsistencias en el file system. Esto mejora el rendimiento y el tiempo de recuperación en caso de un fallo del sistema. Esto se ha vuelto más popular que ext2.
+El sistema de archivos ext3 tiene todas las caracte
+rísticas del sistema de archivos ext2. La diferencia es la mejora que se basa en la incorporación del “journaling”, que permite reparar posibles inconsistencias en el file system. Esto mejora el rendimiento y el tiempo de recuperación en caso de un fallo del sistema. Esto se ha vuelto más popular que ext2.
 _Tamaño máximo de archivo 2TB. Tamaño máximo de File System: 32 TB_
 
 ext4(2006)
+
 Sistema de archivos de 64 bits. Mejor alocación de bloques para disminuir la fragmentación e incrementar el throughput: “persistent preallocation”, “delay and multiple block allocation”. Permite un número ilimitado de subdirectorios.
 _Tamaño maximo de archivo 16 TB. Tamaño maximo de File Sytem 1 EB_
 
 xfs(2004)
+
 Diseñado originalmente por Silicon Graphics para funcionar como un sistema de archivos de 64 bits. Fue diseñado para mantener un alto rendimiento con archivos y sistemas de archivos grandes. Journaling
 _Tamaño maximo de archivo 8EB. Tamaño maximo de File System 16 EB_
 
 HFS+(1998)
+
 Desarrollado por Apple. Divide el volumen en bloques lógicos de 512 bytes, los cuales están agrupados juntos en bloques de asignación que pueden contener uno o más bloques lógicos. 
 _Tamaño maximo de archivo 8EB. Tamaño maximo de File System 8 EB_
 
@@ -63,7 +70,12 @@ El UUID es un identificador único universal que es utilizado para dotar a cada 
 
 **5. ¿Es necesario tener un file system para acceder a una partición?**
 
+Si una partición no posee un filesystem se la llama “raw partition” y no se podrá guardar ni acceder a ningún archivo en ella hasta que sea formateada con algún filesystem
+
 **6. ¿Qué es el área de swap en Linux? ¿Existe un área similar en Windows?**
+
+También llamada memoria virtual, es un espacio del disco rígido reservado para alojar algunos  procesos de la memoria física que no se están ejecutando o están en estado bloqueado cuando la memoria RAM está muy llena o no hay suficiente para alojar todos los procesos activos; así se simula que estos procesos inactivos siguen en memoria física cuando en realidad están en la swap, y se los mantiene allí hasta que el scheduler del sistema operativo lo decida.
+En windows se utiliza un archivo de tamaño variable como memoria virtual o swap mientras que en linux se utiliza el directorio /swap y es común utilizar una partición para alojarlo.
 
 **7. ¿Qué función cumple el directorio lost+found en Linux?**
 
@@ -97,34 +109,108 @@ Free inodes: 5704563
 
 **10. ¿Qué es el file system procfs? ¿Y el sysfs?**
 
+ProcFS es un pseudo-filesystem montado comúnmente en el directorio /proc. Provee una interface a las estructuras de datos del kernel. Presenta información sobre procesos y otra información del sistema en una estructura jerárquica de “files". No existe en disco, el kernel lo crea en memoria
+
+Con el paso del tiempo, /proc se convirtió en un verdadero desorden En Linux 2.6 se implementó un nuevo sistema de archivos virtual llamado \Sysfs" SysFS exporta información sobre los dispositivos de hardware y sus controladores desde el kernel hacia el espacio del usuario. También permite la configuración de parámetros. SysFS se monta en /sys
+
 **11. Consultando el sysfs, ¿cuál es el tamaño del sector lógico de su disco? ¿Y el físco?**
+
+cat /sys/fs/ext4/sda6/mb_group_prealloc -> 512
 
 **12. Usando el directorio /proc, contestar:**
 
 * **¿Cuál es la versión de SO que tiene instalado?**
+
+cat /proc/version 
+
 * **¿Cuál es procesador de su máquina?**
+
+cat /proc/cpuinfo
+
 * **¿Cuánta memoria RAM disponible tiene?**
+
+cat /proc/meminfo
+
 * **¿Qué archivo debería consultar si se quiere ver el mismo resultado que el comando lsmod?**
+
+cat /proc/modules
 
 **13. Usando el comando stat, contestar:**
 
 * **¿Cuándo fue la última vez que se modificó el archivo /etc/group?**
+
+stat /etc/group -> Modify: 2019-05-17 13:24:05.760400337 -0300
+
 * **¿Cuál es la diferencia entre los datos Cambio (Change) y Modificación (Modify)?**
+
+Acceso:    la última vez que se leyó el archivo
+Modificar: la última vez que se modificó el archivo (se modificó el contenido)
+Cambio:    la última vez que se cambiaron los metadatos del archivo (por ejemplo, permisos)
+
 * **¿Cuál es el inodo que ocupa? ¿Cuántos bloques ocupa?**
+
+Inode: 4458641 
+
 * **¿Qué número de inodo ocupa el directorio raíz?**
+
+Inode:2
+
 * **¿Es posible conocer la fecha de creación de un file en Linux? ¿Por qué?**
+
+Si, para ello debemos conocer el numero de inodo correspondiente a ese file (con ls -i file) y luego utilizar sudo debugfs -R ‘stat <INODE_NUMBER>’ UBICACION_FISICA_ARCHIVO.
+Ejemplo para /etc/passwd -> sudo debugfs -R 'stat <4469089>' /dev/sda6 
+Donde crtime es la fecha de creacion.
+
 
 **14. Los permisos por defecto de Linux al crear un archivo o directorio son 666 y 777 respectivamente. Cree un nuevo archivo y analice sus permisos. ¿Es así? ¿Por qué sucede esto?**
 
+Esto es correcto, pero al crear un archivo y una carpeta los permisos son otros (644 y 755 respectivamente). Esto ocurre porque cada usuario aplica una mascara(umask) sobre los arhcivo/carpetas que crea, que por defecto viene seteado en 022. Esto lo que hace es restarle 022 a todos los nuevos archivos/carpetas. Puede ser modificado mediando umask xxx.
+
 **15. ¿Qué es un link simbólico? ¿En qué se diferencia de un hard-link?**
+
+Un hard-link es un archivo que apunta al mismo contenido almacenado en disco que el archivo original.
+Por lo tanto los archivos originales y los hard-link  dispondrán del mismo inodo y consecuentemente ambos estarán apuntando hacia el mismo contenido almacenado en el disco duro. De este modo, tal y como se puede ver representado en la imagen, un enlace duro no es más que una forma de identificar un contenido almacenado en el disco duro con un nombre distinto al del archivo original.
+
+Los enlaces simbólicos son parecidos a los accesos directos en Windows y son los enlaces que todos los usuarios comunes acostumbran a usar de forma habitual.
+
+Acabamos de ver que los enlaces duros apuntan a un archivo almacenado en nuestro disco duro. En contraposición, tal y como se puede ver representado en la imagen, los enlaces simbólicos apuntan al nombre de un archivo y posteriormente el archivo apunta a un contenido almacenado en nuestro disco duro.
+
+A diferencia del caso anterior, cada enlace simbólico dispone de su propio número de inodo y es diferente al del archivo original. Por lo tanto podremos crear enlaces simbólicos de archivos y de carpetas aunque estén en discos duros diferentes o en particiones diferentes.
+
 
 **16. Si se tiene un archivo llamado prueba.txt y se le genera un link simbólico, ¿qué sucede con el link simbólico si se elimina el archivo prueba.txt? ¿Y si el link fuese hard-link?**
 
+Al eliminar el archivo prueba.txt lo que hacemos es eliminar la referencia a la que apunta el link simbólico, entonces este simbólico se rompe y queda inútil ya que el inodo al que apuntaba fue destruido; en cambio si fuese hard link este quedaría intacto porque el i-nodo hard link apunta al contenido del archivo, el cual no fue eliminado.
+
+Podemos ver la cantidad de hard-link que tiene un archivo mediante el comando stat, cuando este contador llega a 0 se elimina del fs.
+
 **17. ¿Para qué sirven los permisos especiales en Linux? Analizar el Sticky-bit, SUID y SGID**
+
+Hay una serie de permisos especiales sobre el sistema de archivos de Linux que pueden resultarnos útiles para determinadas tareas o para organizar directorios colaborativos entre diferentes usuarios.
+
+**Sticky bit**
+El Sticky bit se utiliza para permitir que cualquiera pueda escribir y modificar sobre un archivo o directorio, pero que solo su propietario o root pueda eliminarlo. Un ejemplo de uso es el directorio /tmp, que debe tener permisos para ser utilizado por cualquier proceso, pero solo el dueño o root puede eliminar los archivos que crea.
+Al directorio con el Sticky Bit aplicado se le agrega la t al final del descriptor de permisos.
+
+**SUID**
+El bit SUID activo en un archivo significa que el que lo ejecute va a tener los mismos permisos que el que creó el archivo. Esto puede llegar a ser muy util en algunas situaciones pero hay que utilizarlo con cuidado, dado que puede generar grandes problemas de seguridad.
+Para que sea efectivo el archivo debe tener permisos de ejecución.
+Flag s en los permisos de ejecución del usuario
+
+**SGID**
+El SGID es lo mismo que en el SUID, pero a nivel de grupo. Es decir, todo archivo que tenga activo el SGID, al ser ejecutado, tendrá los privilegios del grupo al que pertenece.
+Esto es muy usado cuando queremos configurar un directorio colaborativo: si aplicamos este bit al directorio, cualquier archivo creado en dicho directorio, tendrá asignado el grupo al que pertenece el directorio.
+Flag s en los permisos de ejecución del grupo
+
 
 **18. ¿Cuáles son los permisos del archivo /etc/shadow? ¿Por qué puedo modificar mi password sino soy usuario root?**
 
+Los permisos para /etc/shadow son de lectura y escritura para root, de lectura para el grupo de root y nada para todos los demás. Porque el archivo /usr/passwd tiene el flag suid activado
+
+
 **19. Crear un archivo en el directorio /tmp. Si abre otra consola y se loguea con un usuario distinto, ¿puede borrar ese archivo? ¿Por qué? (Hint.: ver permisos especiales en Linux)**
+
+No puede ser eliminado, este directorio cuenta con el permiso especial **Sticky bit**, por lo cual podemos escribir y modificar, pero no eliminar.
 
 **20. ¿Qué es Advanced Format en los disco rígidos? ¿Qué es 512e?**
 
@@ -163,10 +249,15 @@ El esquema RAID consta de siete niveles 2 , del cero al seis. Estos niveles no i
 **2. Utilizar el comando parted -l (debe ejecutarlo con sudo) para ver la tabla de particiones. Conteste:**
 
 * **¿Cómo llama Linux al dispositivo físico? ¿Cuál es su tamaño total?**
+
 ATA VBOX HARDDISK(/dev/sda) de 172GB
+
 * **¿Cuántas particiones existen? ¿Qué tipo de file-system contiene cada una?**
+
 Existen 3 particiones, / esta montado en un ext4 primario, swap en linux-swap logico, otra particion extendida sin fs.
+
 * **¿Qué significa la bandera arranque?**
+
 Indicar dónde reside el cargador de inicio MBR.
 
 **3. Usando el comando parted crear una nueva partición de tipo extendida, si es que no existe  previamente (debe seleccionar el dispositivo donde se van a generar las particiones):**
@@ -178,8 +269,8 @@ Indicar dónde reside el cargador de inicio MBR.
 * **Inicio: #MB (igual al tamaño final de la partición existente más alta)**
 * **Fin: #MB (igual al tamaño máximo del dispositivo físico)**
 
-Dentro de esta partición extendida crear 3 nuevas particiones de 300MB cada una. Para esto utilizar nuevamente el comando mkpart, pero debe seleccionar logical como tipo de partición. Como tipo de sistema de archivos elija ext3.
-Obs.: como las particiones lógicas se crean dentro de una partición extendida, los valores de inicio/fin de cada partición lógica deben estar dentro de los valores seleccionados en la partición extendida.
+**Dentro de esta partición extendida crear 3 nuevas particiones de 300MB cada una. Para esto utilizar nuevamente el comando mkpart, pero debe seleccionar logical como tipo de partición. Como tipo de sistema de archivos elija ext3.**
+**Obs.: como las particiones lógicas se crean dentro de una partición extendida, los valores de inicio/fin de cada partición lógica deben estar dentro de los valores seleccionados en la partición extendida.**
 
 **4. ¿Por qué es necesario crear una partición extendida? Si se usase GPT, ¿sería necesario este tipo de particiones?**
 
@@ -215,6 +306,7 @@ Array size: 9,96GB.
 **Obs.: puede suceder que al reiniciar la VM el RAID se vea como de solo lectura y con el número 127. Para solucionar esto deben ejecutar los comandos _mdadm –stop /dev/md127_ para parar el RAID y _mdadm –assemble –scan_ para volverlo a generar como md0 y de lectura/escritura.**
 **Esto se debe hacer cada vez que se inicia la VM. Si quiere que quede en forma persistente a través de los reboots debe guardar la configuración en el archivo mdadm.conf,_ mdadm – assemble –scan >> /etc/mdadm/mdadm.conf y luego update-initramfs -u_ (esto último puede tardar un poco de tiempo)**
 
+En este momento el estado es **clean**.
 Este archivo contiene la información actual sobre las configuración de discos múltiples de RAID. En nuestro caso muestra que esta activo con raid5 en los dispositivos sda5, sda6, sda7.
 
 **10. Ahora se va a probar la funcionalidad del RAID 5. Para esto completar los siguientes pasos:**
@@ -234,20 +326,18 @@ Crear carpeta rd5 y
 
 * **Quitar una de las particiones del RAID. Para esto ponemos uno de los componentes en falla:**
 
+Quitar un disco en este raid genera degradación de rendimiento. 
+
 ` mdadm --fail /dev/md0 /dev/sda7`
-
-> md/raid:md0: Disk failure on sda7, disabling device. md/raid:md0: Operation countinuing on 2 devices.
-> set /dev/sda7 faulty in /dev/md0
-
 
 * **Observar el estado del RAID y contestar:**
 **¿Cuál es el estado del RAID? ¿Cuántos dispositivos activos existen?**
 
-EL estado del raid es activo, hay 2 dispositivos activos.
+EL estado del raid es **clean, degraded**, hay 2 dispositivos activos.
 
 **¿Qué sucedería si se ejecuta el comando anterior sobre una de las particiones restantes?**
 
-Lo probe y sigue activo con 1 solo dispositivo wtf??
+El fallo de un segundo disco provoca la pérdida completa de los datos. El estado es **clean, FAILED**
 
 * **Quitar del RAID el componente puesto en falla en el paso anterior**
 
@@ -257,7 +347,11 @@ Lo probe y sigue activo con 1 solo dispositivo wtf??
 
 **¿Se puede acceder al directorio /mnt/rd5? ¿Están los archivos creados anteriormente?**
 
+Si, y puedo accederlos y escribirlos.
+
 **¿Qué hubiese sucedido si teníamos otra partición como “hot-spare”?**
+
+El raid detecta la falla de 1 disco, si tiene un disco como hot-spare, automaticamente lo usa para dejar el raid en estado estable.
 
 * **Por último, remover la partición permanentemente del RAID (Obs.: esto es muy importante para que el próximo booteo mdadm no intente usar a esta partición como parte del RAID, lo que provocaría la pérdida de todos los datos)**
 
@@ -270,8 +364,16 @@ común
 
 * **Ejecutar el comando mdadm –add /dev/md0 /dev/sda7**
 * **Ejecutar el comando mdadm –detail /dev/md0**
+
+Ahora el estado del raid es **clean,degraded,recovering** con spare devices: 1. El disco 3 esta en estado de spare rebuilding
+
 * **¿Qué hace el RAID con la nueva partición recientemente agregada? ¿Qué significa el estado “Rebuild Status”?**
+
+La utiliza automaticamente para dejar el raid en un estado estable.
+
 * **¿Es posible ingresar al recurso /mnt/rd5? ¿Se encuentran disponibles los datos creados en el punto anterior?**
+
+Los datos estan disponibles.
 
 **12. Como los datos que mantiene el RAID son muy importantes es neceario tener un disco (partición en nuestro ejemplo) de respaldo. Para esto se va a agregar una partición como “hot-spare”.**
 
@@ -280,13 +382,18 @@ común
 **14. Agregar la nueva partición al RAID:**
 
 ` mdadm --add /dev/md0 /dev/sda8`
+
 * **¿Cómo se agregó la nueva partición? ¿Por qué?**
+
+La nueva particion fue añadida al raid como hot-spare, 3 dispositivos funcionando, 1 dispositivo como hot-spare. Esto es asi porque al momento de agregar el raid, se le asignaron 3 dispositivos.
 
 **15. Volver a poner en falla a la partición /dev/sda7. Ver el estado del RAID y contestar**
 
 ` mdadm --detail /dev/mda0`
 
 * **¿Qué hace el RAID con la partición que estaba como spare?**
+
+La particion que estaba como spare, entra en estado de spare rebuild, una vez acabado el raid vuelve a estar en estado normal.
 
 **16. Por último, se eliminará el RAID creado en los pasos anteriores:**
 
