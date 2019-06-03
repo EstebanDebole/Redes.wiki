@@ -63,8 +63,12 @@ Esto tiene varios usos: primero, para evitar que las aplicaciones (como las apli
 
 **4. ¿Qué es el particionado? ¿Qué es el UUID? ¿Para qué se lo utiliza? (Hint: ver el comando blkid)**
 
+Los discos pueden ser utilizados completamente por un FS o pueden ser particionados, es decir subdivididos. El SO las presenta como un dispositivo de bloques (como si fuera el disco entero). Están definidas en un área especial del disco llamado partition table. Cada una contiene un FS específico o una “raw partition”
+Los dos tipos de tablas de particiones más utilizadas son:
+* Master Boot Record:
 
-Una partición es una división lógica de una unidad de almacenamiento de datos, que actuará como si se tratase de un dispositivo independiente.
+* UEFI: 
+
 El UUID es un identificador único universal que es utilizado para dotar a cada sistema de archivos con un identificador único.
 
 
@@ -239,7 +243,10 @@ Para crear el raid, lo primero fue crear una particion extendida de 20GB con el 
 **1. ¿Qué es un RAID? Explique las diferencias entre los distintos niveles de RAID**
 
 RAID (Redundant Array of Independent Disks, Vector redundante de discos independientes).
-El esquema RAID consta de siete niveles 2 , del cero al seis. Estos niveles no implican una relación jerárquica, sino que designan a diversas arquitecturas de diseño que comparten tres características comunes:
+
+Para los filesystems es un arreglo lineal de bloques que pueden ser  leídos y escritos. Internamente debe calcular que disco/s acceder para completar la solicitud. La cantidad de accesos físicos de I/O dependen del  nivel de RAID que se está utilizando. Está diseñado para detectar y recuperarse de determinados fallos de discos.
+Spare disks: discos disponibles para reemplazo de discos en falla.
+El esquema RAID consta de siete niveles, del cero al seis. Estos niveles no implican una relación jerárquica, sino que designan a diversas arquitecturas de diseño que comparten tres características comunes:
 1. RAID corresponde con un conjunto de unidades físicas de disco tratado por el sistema operativo como un único dispositivo lógico.
 2. Los datos están distribuidos a lo largo de las unidades físicas de un vector.
 3. La capacidad de redundancia del disco se utiliza para almacenar información de paridad, que garantiza que los datos se pueden recuperar en caso de que falle un disco. (RAID 0 y RAID 1 no incluyen esta característica)
@@ -417,7 +424,19 @@ _A continuación se creará un LVM utilizando las particiones /dev/sda5, /dev/sd
 
 **1. ¿Qué es LVM? ¿Qué ventajas presenta sobre el particionado tradicional de Linux?**
 
+Provee un método más flexible que los convencionales esquemas de particionamiento para alocar espacio de los dispositivos de almacenamiento masivo. Está actualmente. Permite una administración “on-line” de los discos de almacenamiento agregando una capa adicional al subsistema de entrada al kernel. 
+
+Principales componentes del LVM:
+Physical Volume: disṕositivos físicos o particiones que serán utilizados por LVM
+Volume Group: grupos de PVs, representa el data storage
+Logical Volume: cada una de las partes las que se dividen los Vgs
+Physical Extent: unidades direccionables en las que LVM divide cada PV
+
+
 **2. ¿Cómo funcionan los “snapshots” en LVM?**
+
+Snapshots: backup online de las particiones
+
 
 **3. Instalar la herramiento lvm2 con apt/yum**
 
